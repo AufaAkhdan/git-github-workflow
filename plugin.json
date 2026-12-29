@@ -1,0 +1,13 @@
+{
+  "name": "git-github-workflow",
+  "displayName": "Git & GitHub 5-Step Workflow",
+  "version": "1.0.0",
+  "description": "Enforces the 5-step Git and GitHub workflow (Branch, Commit, Push, Pull Request, Merge) with clean atomic commits and safe revert recovery across all Git repositories.",
+  "homepage": "https://github.com/AufaAkhdan/git-github-workflow",
+  "repository": "https://github.com/AufaAkhdan/git-github-workflow",
+  "suggestedPrompts": [
+    "Mulai fitur baru dengan alur Branch -> Commit -> Push -> PR -> Merge",
+    "Rapikan perubahan saat ini ke branch baru dengan commit yang jelas lalu buat PR",
+    "Ada bug setelah merge, cek log dan batalin commit yang bermasalah dengan aman"
+  ]
+}
