@@ -1,157 +1,148 @@
 ---
 name: git-github-workflow
 description: >-
-  Guides the 5-step Git and GitHub workflow: Branch, small descriptive Commits,
-  Push, Pull Request review, and verified Merge to main, plus clean git revert
-  recovery when a bug appears. Use whenever starting a new feature/fix,
-  committing changes, opening a PR, merging to main, or rolling back a broken commit.
+  Enforces a safe, repeatable 5-step Git and GitHub workflow: Branch, small
+  atomic Commits, Push, Pull Request review, and verified Merge to main—plus
+  clean `git revert` recovery when a bug slips through. Use whenever starting a
+  new feature or bugfix, staging and committing changes, opening or reviewing a
+  pull request, merging into main, or rolling back a broken commit.
 ---
 
 # Git & GitHub 5-Step Workflow
 
-> **Prinsip Utama:** "Kerja di jalur sendiri, simpan sedikit-sedikit, gabung setelah dicek."
+> **Core Principle:** "Work on your own branch, commit in small steps, merge only after review."
 
-## Pra-cek
+Follow these five steps in order whenever making code changes inside a Git repository.
 
-Pastikan sedang berada di dalam repositori Git sebelum menjalankan alur ini:
+## Preflight Check
 
-```powershell
-git rev-parse --is-inside-work-tree
-git status -sb
-git branch --show-current
-git remote -v
+Confirm you are inside a Git repository and inspect its current state before editing or committing:
+
+- **Unix / macOS / Git Bash:**
+  `bash ./scripts/check-git-state.sh`
+- **Windows (PowerShell):**
+  `powershell -ExecutionPolicy Bypass -File .\scripts\check-git-state.ps1`
+- **Or run directly:**
+  ```bash
+  git rev-parse --is-inside-work-tree
+  git status -sb
+  git branch --show-current
+  git remote -v
+  ```
+
+If the directory is not a Git repository, stop and ask the user whether to run `git init`. If you are on `main` or `master` without a feature branch, complete **Step 1** before making any commits.
+
+## Step 1 — Branch
+
+Create a dedicated branch so `main` stays clean and deployable:
+
+```bash
+git switch -c feat/<short-name>
 ```
 
-Jika folder bukan repositori Git, berhenti dan tanyakan apakah user ingin menjalankan `git init` terlebih dahulu. Jika sedang berada di `main`/`master` dan belum memiliki branch fitur, jalankan **Langkah 1** sebelum membuat commit.
+Use clear branch prefixes:
+- `feat/` — new feature (e.g., `feat/dark-mode`)
+- `fix/` — bug fix (e.g., `fix/logout-button`)
+- `refactor/` — internal restructuring with no behavior change
+- `docs/` — documentation only
+- `chore/` — tooling, dependencies, or maintenance
 
-## Langkah 1 — Branch
+**Verify:** `git branch --show-current` prints the new branch (not `main` or `master`).
 
-Buat jalur/cabang baru agar versi utama (`main`) tetap aman dan tidak tersentuh:
+## Step 2 — Commit
 
-```powershell
-git switch -c fitur/<nama-fitur>
+Stage only the files belonging to one logical change, then commit with a clear, descriptive message:
+
+```bash
+git add <related-files>
+git commit -m "feat: add dark mode toggle button"
 ```
 
-Contoh:
+Commit the next logical unit separately:
 
-```powershell
-git switch -c fitur/mode-gelap
+```bash
+git add <next-related-files>
+git commit -m "feat: persist theme preference in local storage"
 ```
 
-Gunakan prefix yang sesuai dengan jenis pekerjaan:
-- `fitur/` — fitur baru
-- `fix/` — perbaikan bug
-- `refactor/` — perapihan struktur kode tanpa mengubah perilaku
-- `docs/` — dokumentasi
-- `chore/` — konfigurasi atau pemeliharaan rutin
+Avoid vague commit messages such as `update`, `fix again`, `try again`, `commit 1`, `final commit`, or `wip`.
 
-**Verifikasi:** Pastikan `git branch --show-current` menampilkan branch baru (bukan `main`/`master`).
+For full Conventional Commits examples and an atomic commit checklist, read [references/commit-conventions.md](./references/commit-conventions.md).
 
-## Langkah 2 — Commit
+**Verify:** `git log -n 5 --oneline` shows a readable, linear sequence of meaningful changes.
 
-Stage perubahan secara terfokus per unit kerja kecil, lalu simpan dengan pesan yang jelas dan spesifik:
+## Step 3 — Push
 
-```powershell
-git add <file-terkait>
-git commit -m "Tambah tombol mode gelap"
+Upload your branch and commits to the remote repository so work is backed up online:
+
+```bash
+git push -u origin <branch-name>
 ```
 
-Lanjutkan perubahan kecil berikutnya di commit terpisah:
+Example:
 
-```powershell
-git add <file-terkait-berikutnya>
-git commit -m "Simpan pilihan mode"
+```bash
+git push -u origin feat/dark-mode
 ```
 
-**Anti-pola pesan commit yang dilarang:**
-- `update`
-- `fix lagi`
-- `coba lagi`
-- `commit 1`, `commit 2`
-- `commit terakhir, janji`
-- `wip`
+Never run `git push --force` on `main` or `master`.
 
-**Verifikasi:** Jalankan `git log -n 5 --oneline` dan pastikan tiap pesan menjelaskan apa yang berubah.
+**Verify:** `git status -sb` shows `<branch-name>...origin/<branch-name>` with no unpushed commits.
 
-## Langkah 3 — Push
+## Step 4 — Pull Request (PR)
 
-Kirim branch fitur beserta seluruh commit-nya ke repositori GitHub agar tidak hanya tersimpan di komputer lokal:
+Review your full diff before opening the PR:
 
-```powershell
-git push -u origin <nama-branch>
-```
-
-Contoh:
-
-```powershell
-git push -u origin fitur/mode-gelap
-```
-
-Jangan pernah melakukan `git push --force` ke `main`.
-
-**Verifikasi:** Jalankan `git status -sb` dan pastikan tracking branch `origin/<nama-branch>` terpasang tanpa commit lokal yang belum terkirim.
-
-## Langkah 4 — Pull Request (PR)
-
-Tinjau dulu ringkasan dan diff perubahan sebelum membuka PR:
-
-```powershell
+```bash
 git diff main...HEAD --stat
 git diff main...HEAD
 ```
 
-Jika GitHub CLI (`gh`) tersedia dan sudah login, buat PR:
+If GitHub CLI (`gh`) is installed and authenticated, open a PR using the checklist in [references/pull-request-template.md](./references/pull-request-template.md):
 
-```powershell
-gh pr create --base main --head <nama-branch> --title "<Judul PR>" --body "<Ringkasan perubahan & hasil tes>"
+```bash
+gh pr create --base main --head <branch-name> --title "<clear PR title>" --body "<summary, changes, and test results>"
 ```
 
-Jika `gh` belum login atau tidak tersedia, berikan tautan atau langkah manual kepada user untuk membuka PR dari `<nama-branch>` ke `main` di halaman GitHub repositori tersebut.
+If `gh` is unavailable or not signed in, provide the user with the branch comparison URL or clear steps to open the PR on GitHub manually.
 
-Tinjau isi PR sebelum digabungkan:
+Inspect the PR before merging:
 
-```powershell
+```bash
 gh pr view
 gh pr diff
 ```
 
-## Langkah 5 — Merge
+## Step 5 — Merge
 
-1. Pastikan build, tes, atau verifikasi utama sudah lulus di branch fitur.
-2. **Minta konfirmasi user** sebelum melakukan merge ke `main`, kecuali user sudah secara eksplisit meminta langsung di-merge.
-3. Gabungkan PR dan hapus branch yang sudah selesai:
+1. Confirm relevant builds, linters, or tests pass on the feature branch.
+2. **Ask the user for confirmation before merging into `main`**, unless they explicitly asked you to merge immediately.
+3. Merge the PR and delete the finished branch:
 
-```powershell
-gh pr merge <nomor-pr> --merge --delete-branch
+```bash
+gh pr merge <pr-number> --merge --delete-branch
 ```
 
-4. Sinkronkan branch utama di lokal:
+4. Sync local `main`:
 
-```powershell
+```bash
 git switch main
 git pull origin main
 ```
 
-**Verifikasi:** Jalankan `git log -n 5 --oneline` di `main` untuk memastikan commit merge sudah masuk.
+**Verify:** `git log -n 5 --oneline` on `main` shows the merge commit.
 
-## Pemulihan Jika Muncul Error (Revert)
+## Recovery When a Bug Appears
 
-Jika setelah merge ditemukan bug baru, jangan menebak-nebak atau memakai `git reset --hard` pada riwayat yang sudah di-push.
+Do not guess or run `git reset --hard` on history that has already been pushed.
 
-1. Cari commit penyebab bug:
+1. Identify the exact commit: `git log --oneline -n 10`
+2. Revert it safely: `git revert <commit-hash>` (use `git revert -m 1 <merge-hash>` for merge commits)
+3. Re-run tests and push the revert via a new branch/PR (or as directed by the user).
 
-```powershell
-git log --oneline -n 10
-```
+See [references/recovery-and-hotfix.md](./references/recovery-and-hotfix.md) for hotfix branches, merge conflicts, and reverting merged PRs.
 
-2. Batalkan commit spesifik secara aman (membuat commit pembatal baru):
+## Shell Portability Notes
 
-```powershell
-git revert <commit-hash>
-```
-
-3. Jalankan build/tes untuk memastikan aplikasi kembali normal, lalu push perubahan revert melalui alur branch/PR atau sesuai instruksi user.
-
-## Catatan Lingkungan Windows (PowerShell 5.1)
-
-Di Windows PowerShell 5.1, jangan gabungkan perintah dengan `&&`. Jalankan perintah satu per satu, atau pisahkan dengan `;` dan periksa `$LASTEXITCODE`.
+- **Windows PowerShell 5.1:** Do not chain commands with `&&` or `||`; run commands separately or join with `;` and check `$LASTEXITCODE`.
+- **No external network actions without intent:** Do not push, open PRs, or delete remote branches unless they are part of the user's requested task.
