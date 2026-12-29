@@ -1,28 +1,43 @@
 # Git & GitHub 5-Step Workflow
 
-Plugin & Agent Skill yang memastikan AI selalu mengikuti alur kerja Git & GitHub 5 langkah yang rapi di setiap repositori Git:
+An **Agent Skill & Antigravity Plugin** that keeps your Git history clean, reviewable, and easy to roll back across AI coding agents (Antigravity, Claude Code, Codex, Cursor, GitHub Copilot, and more).
 
-> **"Kerja di jalur sendiri, simpan sedikit-sedikit, gabung setelah dicek."**
+> **"Work on your own branch, commit in small steps, merge only after review."**
 
-1. **Branch** — Buat cabang baru (`git switch -c fitur/...`) agar `main` tetap aman.
-2. **Commit** — Simpan perubahan kecil secara bertahap dengan pesan deskriptif.
-3. **Push** — Kirim branch ke GitHub (`git push -u origin ...`).
-4. **Pull Request (PR)** — Buka PR dan cek diff sebelum digabungkan.
-5. **Merge** — Gabungkan ke `main` setelah dicek dan dites aman (dengan konfirmasi user).
+## The 5-Step Workflow
 
-Dilengkapi panduan pemulihan aman menggunakan `git revert <hash>` jika suatu saat muncul bug.
+1. **Branch** — Work on a dedicated branch (`git switch -c feat/<name>`) so `main` stays safe.
+2. **Commit** — Save small, atomic changes with clear Conventional Commits messages.
+3. **Push** — Back up your branch to GitHub (`git push -u origin <branch>`).
+4. **Pull Request (PR)** — Review the diff (`git diff main...HEAD` / `gh pr diff`) and open a PR using the included template.
+5. **Merge** — Merge into `main` only after verification and user confirmation.
 
-## Struktur Repositori
+If a bug appears later, roll back cleanly with `git revert <hash>` instead of guessing or rewriting history.
 
-- `plugin.json` — Manifest plugin Antigravity.
-- `rules/AGENTS.md` — Aturan selalu aktif (*always-on*) selama plugin diaktifkan.
-- `skills/git-github-workflow/SKILL.md` — Panduan prosedural lengkap beserta template perintah dan langkah verifikasi.
+## What's Inside
 
-## Cara Pasang di Berbagai AI
+```text
+git-github-workflow/
+├── plugin.json                                    # Antigravity plugin manifest (v2.0.0)
+├── rules/
+│   └── AGENTS.md                                  # Always-on rule enforcing the 5-step flow
+└── skills/
+    └── git-github-workflow/
+        ├── SKILL.md                               # Main Agent Skill (open SKILL.md format)
+        ├── references/
+        │   ├── commit-conventions.md              # Conventional Commits & atomic checklist
+        │   ├── pull-request-template.md           # PR template & pre-merge checklist
+        │   └── recovery-and-hotfix.md             # Safe git revert & hotfix workflows
+        └── scripts/
+            ├── check-git-state.sh                 # Read-only preflight check (macOS/Linux)
+            └── check-git-state.ps1                # Read-only preflight check (Windows)
+```
+
+## Installation
 
 ### Antigravity
 
-Clone repositori ini ke folder plugin global Antigravity:
+Clone directly into your global plugins folder:
 
 - **macOS / Linux:**
   ```bash
@@ -33,16 +48,20 @@ Clone repositori ini ke folder plugin global Antigravity:
   git clone https://github.com/AufaAkhdan/git-github-workflow.git "$env:USERPROFILE\.gemini\config\plugins\git-github-workflow"
   ```
 
-Setelah itu, kelola aktif/nonaktif plugin melalui halaman **Customizations** di Antigravity.
+Manage it from **Customizations** in Antigravity.
 
 ### Claude Code / Codex / Cursor / Agent Skills CLI
-
-Pasang skill langsung dengan Agent Skills CLI:
 
 ```bash
 npx skills add AufaAkhdan/git-github-workflow
 ```
 
-Atau secara manual, salin:
-- folder `skills/git-github-workflow/` ke direktori skills AI yang dipakai (misalnya `~/.claude/skills/`, `~/.codex/skills/`, atau `.agents/skills/` di proyek), dan
-- isi `rules/AGENTS.md` ke file instruksi/rules agent (misalnya `AGENTS.md`, `CLAUDE.md`, atau `GEMINI.md`).
+Or copy `skills/git-github-workflow/` into your agent's skills directory (e.g., `~/.claude/skills/`, `~/.codex/skills/`, or `.agents/skills/` in your project) and append `rules/AGENTS.md` to your agent instruction file (`AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`).
+
+### Packaging for Skill Marketplaces (e.g., Agensi.io)
+
+To upload as a standalone skill, zip or submit the `skills/git-github-workflow/` folder—it contains a valid `SKILL.md` frontmatter, reference docs, and read-only helper scripts with no external network calls.
+
+## License
+
+Free to use, modify, and share.

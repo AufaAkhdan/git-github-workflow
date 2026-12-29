@@ -1,21 +1,21 @@
-# Aturan Alur Kerja Git & GitHub (5 Langkah)
+# Git & GitHub 5-Step Workflow Rule
 
-Saat mengerjakan perubahan kode di dalam repositori Git (`git rev-parse --is-inside-work-tree` berhasil), ikuti alur 5 langkah berikut secara berurutan:
+When making code changes inside a Git repository (`git rev-parse --is-inside-work-tree` succeeds), follow these 5 steps in order:
 
-1. **Branch**: Jangan langsung commit pekerjaan fitur atau perbaikan baru di branch utama (`main`/`master`). Buat dan pindah ke branch baru terlebih dahulu dengan `git switch -c <prefix>/<nama-fitur>` (contoh: `fitur/mode-gelap`, `fix/tombol-keluar`, `refactor/navigasi`) agar `main` tetap aman dan tidak tersentuh.
-2. **Commit**: Simpan tiap perubahan kecil yang logis sebagai commit terpisah dengan pesan yang jelas dan deskriptif (contoh: `Tambah tombol mode gelap`, `Simpan pilihan mode`). Dilarang memakai pesan tidak jelas seperti `update`, `fix lagi`, `coba lagi`, `commit 1`, `commit 2`, `commit terakhir, janji`, atau `wip`.
-3. **Push**: Kirim branch fitur beserta commit-nya ke remote GitHub dengan `git push -u origin <nama-branch>` agar kode tersimpan aman di repositori online. Jangan pernah melakukan force-push ke `main`.
-4. **Pull Request (PR)**: Buka Pull Request dari `<nama-branch>` ke `main` (gunakan `gh pr create` jika `gh` tersedia dan terautentikasi; jika tidak, berikan panduan/tautan untuk membuka PR di GitHub). Cek dulu diff perubahan (`gh pr diff` atau `git diff main...HEAD`) sebelum digabungkan.
-5. **Merge**: Gabungkan PR ke `main` hanya setelah perubahan dicek dan dites/diverifikasi aman. Minta konfirmasi user sebelum merge ke `main` kecuali user sudah secara eksplisit meminta langsung di-merge.
+1. **Branch**: Never commit new feature or fix work directly to `main`/`master`. Create and switch to a dedicated branch first using `git switch -c <prefix>/<short-name>` (e.g., `feat/dark-mode`, `fix/logout-button`, `refactor/nav`).
+2. **Commit**: Save each small, logical change as a separate atomic commit with a clear Conventional Commits message (e.g., `feat: add dark mode toggle button`, `feat: persist theme preference`). Never use vague messages like `update`, `fix again`, `try again`, `commit 1`, `final commit`, or `wip`.
+3. **Push**: Push the feature branch to the remote repository with `git push -u origin <branch-name>` so work is backed up online. Never force-push to `main`/`master`.
+4. **Pull Request (PR)**: Review the diff (`git diff main...HEAD` or `gh pr diff`) and open a Pull Request from `<branch-name>` to `main` (use `gh pr create` when `gh` is available and authenticated; otherwise share the GitHub URL/steps to open the PR).
+5. **Merge**: Merge into `main` only after checks/tests pass and the diff is reviewed. Ask the user for confirmation before merging into `main` unless they explicitly asked to merge immediately.
 
-## Pemulihan Saat Error
+## Recovery on Error
 
-Jika perubahan yang sudah masuk menimbulkan bug, cari commit spesifik lewat `git log --oneline` lalu batalkan dengan `git revert <hash>`. Jangan menebak-nebak dan jangan gunakan `git reset --hard` pada riwayat yang sudah di-push.
+If a bug appears after committing or merging, locate the exact commit with `git log --oneline` and undo it safely with `git revert <hash>` (or `git revert -m 1 <merge-hash>` for merge commits). Never use `git reset --hard` on pushed history.
 
-## Panduan Lengkap
+## Full Procedural Guide
 
-Untuk template perintah lengkap, verifikasi tiap langkah, dan penanganan kasus khusus (termasuk PowerShell Windows), aktifkan skill `git-github-workflow`.
+Activate the `git-github-workflow` skill for full templates, preflight scripts, Conventional Commits examples, PR checklists, and recovery guides.
 
-## Catatan
+## Note
 
-Jangan memaksakan perintah Git di folder yang bukan repositori Git kecuali user meminta inisialisasi repo baru.
+Do not run Git commands in non-Git directories unless the user asks to initialize a new repository.
